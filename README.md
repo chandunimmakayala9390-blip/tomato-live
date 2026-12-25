@@ -6,6 +6,55 @@ One Spring Boot application contains the HTTP API, dispatch consumer, expiry sch
 
 [Architecture and ER diagram](ARCHITECTURE.md) | [Database schema](database/schema.sql) | [API examples](API.md) | [Tests and simulators](TESTING.md)
 
+## Project structure
+
+```text
+tomato-live/
+|-- .mvn/wrapper/                  Maven wrapper configuration
+|-- database/
+|   `-- schema.sql                 PostgreSQL tables, constraints and indexes
+|-- scripts/
+|   |-- api_test_simulator.py      Checks 19 API operations using evaluation actors
+|   |-- ai_support_simulator.py    Checks Gemini tool calls and order access
+|   `-- load_simulator.py          Simulates moving riders and deliveries
+|-- src/
+|   |-- main/
+|   |   |-- java/com/tomato/
+|   |   |   |-- TomatoLiveApplication.java
+|   |   |   |-- admin/             Summary metrics
+|   |   |   |-- auth/              Registration, login and JWT security
+|   |   |   |-- common/            Shared errors and response types
+|   |   |   |-- config/            RabbitMQ, OpenAPI and admin bootstrap
+|   |   |   |-- customer/          Customer profiles
+|   |   |   |-- dispatch/          Queue worker, rider offers and expiry
+|   |   |   |-- eval/              Evaluation actor creation
+|   |   |   |-- location/          Redis GEO and rider heartbeats
+|   |   |   |-- order/             Order creation, access and transitions
+|   |   |   |-- payment/           Signed webhooks and payment status
+|   |   |   |-- restaurant/        Restaurant profiles and coordinates
+|   |   |   |-- rider/             Rider profiles and API routes
+|   |   |   |-- support/           Gemini tools and delay classification
+|   |   |   `-- tracking/          SSE streams and ETA calculations
+|   |   `-- resources/
+|   |       |-- application.properties
+|   |       `-- META-INF/          Spring configuration metadata
+|   `-- test/java/com/tomato/
+|       |-- BugRegressionTests.java
+|       |-- TomatoLiveApplicationTests.java
+|       `-- TomatoLiveIntegrationTests.java
+|-- .env.example                   Local configuration template
+|-- .gitattributes
+|-- .gitignore
+|-- API.md
+|-- ARCHITECTURE.md
+|-- HELP.md
+|-- README.md
+|-- TESTING.md
+|-- mvnw
+|-- mvnw.cmd
+`-- pom.xml                        Maven dependencies and build settings
+```
+
 ## Run locally
 
 The commands below use Windows CMD with Ubuntu in WSL for Redis and RabbitMQ. Use the directory containing `pom.xml` for every project command. On Linux or macOS use `sh ./mvnw` in place of `mvnw.cmd`, `cp` for `copy`, and `python3` for `python`.
