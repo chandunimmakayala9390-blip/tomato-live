@@ -1,0 +1,94 @@
+{
+  "properties": [
+    {
+      "name": "app.jwt.secret",
+      "type": "java.lang.String",
+      "description": "Base64-encoded JWT signing key."
+    },
+    {
+      "name": "app.jwt.expiration",
+      "type": "java.lang.Long",
+      "description": "JWT lifetime in milliseconds."
+    },
+    {
+      "name": "app.payment.webhook-secret",
+      "type": "java.lang.String",
+      "description": "Shared secret for payment webhook signatures."
+    },
+    {
+      "name": "app.payment.webhook-tolerance-seconds",
+      "type": "java.lang.Long",
+      "description": "Maximum webhook timestamp skew in seconds."
+    },
+    {
+      "name": "app.eval.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable the evaluation actor endpoint."
+    },
+    {
+      "name": "app.dispatch.radius-km",
+      "type": "java.lang.Double",
+      "description": "Rider search radius in kilometers."
+    },
+    {
+      "name": "app.dispatch.offer-ttl-seconds",
+      "type": "java.lang.Long",
+      "description": "Time allowed to accept an offer in seconds."
+    },
+    {
+      "name": "app.dispatch.rider-offline-seconds",
+      "type": "java.lang.Long",
+      "description": "Seconds without a location ping before a rider goes offline."
+    },
+    {
+      "name": "app.dispatch.max-retries",
+      "type": "java.lang.Integer",
+      "description": "Maximum number of dispatch retries."
+    },
+    {
+      "name": "app.dispatch.expiry-scan-ms",
+      "type": "java.lang.Long",
+      "description": "Delay between expired offer scans in milliseconds."
+    },
+    {
+      "name": "app.tracking.avg-speed-kmh",
+      "type": "java.lang.Double",
+      "description": "Average rider speed for ETA calculations in kilometers per hour."
+    },
+    {
+      "name": "app.tracking.sse-timeout-ms",
+      "type": "java.lang.Long",
+      "description": "Tracking stream timeout in milliseconds."
+    },
+    {
+      "name": "app.ai.gemini.api-key",
+      "type": "java.lang.String",
+      "description": "Gemini API key for customer support."
+    },
+    {
+      "name": "app.ai.gemini.model",
+      "type": "java.lang.String",
+      "description": "Gemini model for customer support."
+    },
+    {
+      "name": "app.ai.gemini.base-url",
+      "type": "java.lang.String",
+      "description": "Base URL for Gemini API requests."
+    },
+    {
+      "name": "app.admin.bootstrap.email",
+      "type": "java.lang.String",
+      "description": "Initial administrator email."
+    },
+    {
+      "name": "app.admin.bootstrap.password",
+      "type": "java.lang.String",
+      "description": "Initial administrator password."
+    },
+    {
+      "name": "app.admin.bootstrap.name",
+      "type": "java.lang.String",
+      "description": "Initial administrator display name."
+    }
+  ]
+}
