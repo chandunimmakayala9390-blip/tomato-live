@@ -6,6 +6,49 @@ One Spring Boot application contains the HTTP API, dispatch consumer, expiry sch
 
 [Architecture and ER diagram](ARCHITECTURE.md) | [Database schema](database/schema.sql) | [API examples](API.md) | [Tests and simulators](TESTING.md)
 
+## Feature status
+
+The results below are from local runs. Public deployment and an incognito check of the hosted API are pending.
+
+| Requirement | Implementation and local evidence |
+| --- | --- |
+| M1 Authentication | Customer, restaurant, rider and admin JWTs. The API simulator passed all 19 application operations, including admin access. Actor creation ran separately as setup. |
+| M2 Orders | Customer-scoped idempotency, cancellation and transition checks. The simulator exercised a replay, a conflicting key and unpaid acceptance. |
+| M3 Locations | Redis GEO with five-second simulator pings and a 60-second offline threshold. Integration coverage includes a stale heartbeat. |
+| M4 Dispatch | RabbitMQ worker, nearest eligible rider, 30-second offers and capacity checks. A late accept returned 409 and a second rider took the order. |
+| M5 Tracking | SSE snapshots and live movement updates. The API simulator checked that ETA decreased as the rider approached. |
+| M6 Payments | Signed mock webhooks, amount verification and event deduplication. The simulator checked a forged signature and duplicate delivery. |
+| M7 AI support | Five live checks passed for an unpaid order, including a false delivery claim and denial of another customer's request. |
+| G1 Race tests | Concurrent dispatch, duplicate accepts and capacity-one races. See [test commands](TESTING.md). |
+| G2 Load simulator | Local runs delivered 200/200 and 300/300 orders with 100 moving riders and zero reported double assignments. These runs used isolated actor batches. |
+| Bonus | Route batching, surge-aware assignment and rate limiting are not implemented. |
+
+## Test logins
+
+Use [local setup](#run-locally) first. Test accounts are generated on demand. No shared administrator password or live tokens are published.
+
+1. Enable `EVAL_ENDPOINTS_ENABLED=true` for evaluation and restart. Open [Swagger UI](http://localhost:8080/docs), select **Evaluation Hooks** and execute `POST /api/eval/actors` without authorization.
+
+   ```json
+   {"riders":2,"restaurants":1,"customers":2,"near":{"lat":16.5062,"lng":80.6480},"rider_capacity":2}
+   ```
+
+2. In **Authorize**, paste only the selected actor's token. Use `customers[0].token` for orders and support, `restaurants[0].token` for READY, and the offered rider's token from `riders` for acceptance and delivery. Use the returned IDs in paths. Switch to `customers[1].token` to verify that another customer's order returns 403.
+3. For a password-based customer login, call `POST /api/auth/register` with a name, unused email and an 8–72 character password. Call `POST /api/auth/login` with the same email and password and use `accessToken`.
+4. For a local admin login, set `ADMIN_EMAIL` to an unused address and `ADMIN_PASSWORD` to a unique password in your private `.env` before startup. Log in through the same login endpoint and request `GET /api/admin/summary`. The actor hook does not issue admin tokens.
+
+See [API.md](API.md) for the full order walkthrough and [TESTING.md](TESTING.md) for automated checks.
+
+## AI usage log
+
+| Stage | Tool and use | Review and verification |
+| --- | --- | --- |
+| Development | OpenAI Codex assisted with code review, tracking privacy, dispatch locking, payment replay handling and simulator isolation. | Reviewed the affected Java services and ran local compilation, regression checks and dispatch race scenarios during development. |
+| Testing and documentation | Codex helped write the API and AI simulators, document the architecture, and prepare the schema export and setup guide. | The developer ran the simulators locally. The schema came from a PostgreSQL schema-only export. A fresh database restore remains unverified. |
+| Runtime support | Gemini receives the customer question and tool results through `POST /api/support/ask`. The successful local AI run used `gemini-3.5-flash-lite`. | The backend checks order access. The simulator checks structured facts and uses wording heuristics. Generated answers can still be wrong. |
+
+The three tool names are `get_order_status`, `get_rider_location_and_eta` and `classify_delay_reason`. Tool results can include the delivery address and current rider coordinates. Use synthetic data for evaluation. Keep the provider key in the backend environment.
+
 ## Project structure
 
 ```text

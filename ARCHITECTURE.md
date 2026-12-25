@@ -52,6 +52,17 @@ The SSE gateway keeps subscribers in memory by order ID. For READY orders, ETA c
 The service checks customer ownership or admin access for each requested order. Gemini can ask for order status, tracking or delay classification. The backend returns tool results and exposes facts in the support response. Classification uses order state, payment, offer availability and rider heartbeat. `UNKNOWN` is possible when information is insufficient or the classifier was not called.
 
 
+## Design trade-offs
+
+| Decision | Benefit | Cost or failure mode |
+| --- | --- | --- |
+| One process for HTTP, workers and SSE | Simple setup and in-process tracking updates | Worker load competes with API traffic. Multiple instances would need event distribution for connected clients. |
+| Publish to RabbitMQ after commit | The worker sees the committed READY order | A crash between commit and publish can strand the order. There is no transactional outbox or automatic reconciliation. |
+| Lock rider, order and offer during acceptance | Serializes capacity decisions for a rider while database indexes protect each order | Concurrent accepts for the same rider wait on a database lock. Pending offers do not reserve capacity. |
+| Redis GEO and separate heartbeat keys | Pings avoid PostgreSQL writes and proximity queries use a spatial index | Position and heartbeat writes are separate. Inactive entries can remain in the shared index and need filtering. |
+| Straight-line ETA and fixed speed | Fast updates without a routing provider | Road layout, traffic and preparation time can make the estimate optimistic. |
+| Gemini with authorized backend tools | Customers can ask natural-language questions about live data | Calls add latency and consume quota. The prompt requests tool use, but the service can accept a text response without a tool call. |
+
 ## Database Architecture
 
 The following ER diagram represents the current PostgreSQL database structure and the relationships between its nine tables.
