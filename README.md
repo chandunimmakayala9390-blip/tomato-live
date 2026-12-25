@@ -132,11 +132,27 @@ Wait for `Started TomatoLiveApplication` and open [Swagger UI](http://localhost:
 
 ### 6. Try the complete workflow
 
-With evaluation enabled and the mock secret configured, open a second CMD in the project directory.
+With evaluation enabled and the mock secret configured, keep Spring Boot running and open a second CMD in the project directory.
+
+**Optional smoke test** (10 orders, 5 riders)
 
 ```cmd
 python scripts\load_simulator.py --orders 10 --riders 5
 ```
+
+**G2 workload** (200 orders, 100 moving riders)
+
+```cmd
+python scripts\load_simulator.py --orders 200 --riders 100
+```
+
+**Evaluation stress test** (300 orders, 100 moving riders)
+
+```cmd
+python scripts\load_simulator.py --orders 300 --riders 100
+```
+
+The evaluation target is 300 orders in two minutes with zero double assignments. Measure total wall time separately because the simulator timer excludes actor creation and initial location pings.
 
 The script creates actors, sends location pings, places orders, signs webhooks and moves orders through pickup and delivery. Compare the created and delivered counts and check that double assignments are zero. Generated records remain in PostgreSQL. For the full workload, race tests and AI checks, follow [TESTING.md](TESTING.md).
 
