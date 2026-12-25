@@ -63,8 +63,6 @@ The commands below use Windows CMD with Ubuntu in WSL for Redis and RabbitMQ. Us
 
 Install Git, JDK 25, PostgreSQL 17 with its command-line tools, Redis 7 or newer and RabbitMQ. Python 3.10+ is recommended for the optional simulators. The Maven wrapper downloads Maven and dependencies on first use.
 
-Replace `YOUR_GITHUB_USERNAME` with the repository owner or use the HTTPS URL from GitHub's Code menu.
-
 ```cmd
 git clone https://github.com/chandunimmakayala9390-blip/tomato-live.git
 cd tomato-live
