@@ -6,9 +6,28 @@ One Spring Boot application contains the HTTP API, dispatch consumer, expiry sch
 
 [Architecture and ER diagram](ARCHITECTURE.md) | [Database schema](database/schema.sql) | [API examples](API.md) | [Tests and simulators](TESTING.md)
 
+## Live evaluation
+
+[Open Swagger UI](https://16.112.50.148/docs) | [OpenAPI JSON](https://16.112.50.148/v3/api-docs) | [EC2 deployment guide](DEPLOYMENT.md)
+
+Base URL for the simulators: `https://16.112.50.148`. Paths below include `/api`. The hosted API runs on EC2 with HTTPS served directly by Spring Boot. Use synthetic data only.
+
+**Start with [test logins](#test-logins)** to generate customer, restaurant and rider tokens. No local installation or infrastructure credentials are required. The evaluation hook is enabled. For the mock payment webhook, use the evaluator-provided test secret and the [signing instructions](API.md).
+
+### Live results on December 26, 2026
+
+The API simulator passed 19/19 operations. It used `POST /api/eval/actors` separately for setup. The AI support simulator also passed. Both load runs used 100 moving riders and isolated actor batches.
+
+| Orders | Created | Paid | Ready | Offers accepted | Delivered | Reported double assignments | Elapsed |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 200 | 200 | 200 | 200 | 200 | 200 | 0 | 38.08 s |
+| 300 | 300 | 300 | 300 | 300 | 300 | 0 | 42.55 s |
+
+The [simulator](scripts/load_simulator.py) starts timing after actor creation and initial location pings. It measures through delivery polling. The summary does not measure peak concurrent load per rider. The [dispatch race tests](TESTING.md) separately exercise capacity enforcement.
+
 ## Feature status
 
-The results below are from local runs. Public deployment and an incognito check of the hosted API are pending.
+The table summarizes implementation and local checks.
 
 | Requirement | Implementation and local evidence |
 | --- | --- |
@@ -25,9 +44,9 @@ The results below are from local runs. Public deployment and an incognito check 
 
 ## Test logins
 
-Use [local setup](#run-locally) first. Test accounts are generated on demand. No shared administrator password or live tokens are published.
+Test accounts are generated on demand. For local testing only, follow [local setup](#run-locally), set `EVAL_ENDPOINTS_ENABLED=true` and restart the application. No shared administrator password or live tokens are published.
 
-1. Enable `EVAL_ENDPOINTS_ENABLED=true` for evaluation and restart. Open [Swagger UI](http://localhost:8080/docs), select **Evaluation Hooks** and execute `POST /api/eval/actors` without authorization.
+1. Open [live Swagger UI](https://16.112.50.148/docs) or [local Swagger UI](http://localhost:8080/docs), select **Evaluation Hooks** and execute `POST /api/eval/actors` without authorization.
 
    ```json
    {"riders":2,"restaurants":1,"customers":2,"near":{"lat":16.5062,"lng":80.6480},"rider_capacity":2}
@@ -41,10 +60,12 @@ See [API.md](API.md) for the full order walkthrough and [TESTING.md](TESTING.md)
 
 ## AI usage log
 
+Codex assisted with EC2 deployment automation, HTTPS renewal configuration and the live evaluation instructions.
+
 | Stage | Tool and use | Review and verification |
 | --- | --- | --- |
 | Development | OpenAI Codex assisted with code review, tracking privacy, dispatch locking, payment replay handling and simulator isolation. | Reviewed the affected Java services and ran local compilation, regression checks and dispatch race scenarios during development. |
-| Testing and documentation | Codex helped write the API and AI simulators, document the architecture, and prepare the schema export and setup guide. | The developer ran the simulators locally. The schema came from a PostgreSQL schema-only export. A fresh database restore remains unverified. |
+| Testing and documentation | Codex helped write the API and AI simulators, document the architecture, and prepare the schema export and setup guide. | The developer ran the simulators locally. The schema came from a PostgreSQL schema-only export. The EC2 installer imported the schema before the live runs. |
 | Runtime support | Gemini receives the customer question and tool results through `POST /api/support/ask`. The successful local AI run used `gemini-3.5-flash-lite`. | The backend checks order access. The simulator checks structured facts and uses wording heuristics. Generated answers can still be wrong. |
 
 The three tool names are `get_order_status`, `get_rider_location_and_eta` and `classify_delay_reason`. Tool results can include the delivery address and current rider coordinates. Use synthetic data for evaluation. Keep the provider key in the backend environment.
